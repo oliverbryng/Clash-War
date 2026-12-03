@@ -3,7 +3,7 @@
 import { VIEW_W, VIEW_H, ARENA_Y, ARENA_W, ARENA_H, TILE_W, TILE_H, SIM_DT, ELIXIR_MAX, TEAM_COLORS, FONT_TITLE, DEPTH, screenToWorldX, screenToWorldY } from '../../core/config.js';
 import { Battle } from '../../game/battle.js';
 import { AIPlayer, AI_DECKS } from '../../game/ai.js';
-import { BattleRenderer } from '../../render/battleRenderer.js';
+import { BattleRenderer, INF_SCALE } from '../../render/battleRenderer.js';
 import { CARDS } from '../../data/cards.js';
 import { UNITS } from '../../data/units.js';
 import { DIFFICULTIES, arenaFor } from '../../data/arenas.js';
@@ -449,7 +449,7 @@ export class BattleScene {
     g.save();
     g.translate(x, y - (u.flying ? 30 : 4));
     g.rotate(-Math.PI / 2);
-    if (u.kind === 'infantry') { const s = ASSETS.infantry[u.sprite][team]; g.drawImage(s.idle, -s.size / 2, -s.size / 2, s.size, s.size); }
+    if (u.kind === 'infantry') { const s = ASSETS.infantry[u.sprite][team]; const z = s.size * INF_SCALE; g.drawImage(s.idle, -z / 2, -z / 2, z, z); }
     else if (u.kind === 'vehicle' || u.kind === 'building') { const s = ASSETS.vehicles[u.sprite][team]; g.drawImage(s.hull[0], -s.box / 2, -s.box / 2, s.box, s.box); g.translate(s.turretOffset, 0); g.drawImage(s.barrel, -s.barrelW / 2, -8, s.barrelW, 16); g.drawImage(s.turret, -s.turretBox / 2, -s.turretBox / 2, s.turretBox, s.turretBox); }
     else { const s = u.id === 'attack_heli' ? ASSETS.heli[team] : u.id === 'fighter_jet' ? ASSETS.jet[team] : ASSETS.drone[team]; g.drawImage(s.body, -s.w / 2, -s.h / 2, s.w, s.h); }
     g.restore();

@@ -54,6 +54,7 @@ export class President {
   }
 
   set(state, dur = 1.6, line = null) {
+    if (this.ejected) return;
     const prio = { idle: 0, salute: 0, alert: 1, cheer: 2, angry: 2, shock: 3, duck: 3 };
     if (this.stateT > 0 && (prio[state] ?? 0) < (prio[this.state] ?? 0)) return;
     this.state = state;

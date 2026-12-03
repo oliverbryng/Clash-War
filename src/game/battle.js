@@ -481,7 +481,7 @@ export class Battle {
       const d = dist(src.x, src.y, e.x, e.y) - e.radius;
       if (d > reach) continue;
       const da = Math.abs(angleDiff(a, angleTo(src.x, src.y, e.x, e.y)));
-      if (e === target || da < 0.55 || d < 0.6) this.damage(e, damage, src.team, {});
+      if (e === target || da < 0.55 || d < 0.6) this.damage(e, damage, src.team, { src });
     }
   }
 

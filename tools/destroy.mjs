@@ -1,0 +1,28 @@
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const out = process.argv[2] || '.';
+const biome = process.argv[3] || 'woodland';
+const srv = spawn('node', ['server.js'], { env: { ...process.env, PORT: '8094' } });
+await new Promise((r) => setTimeout(r, 400));
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 540, height: 960 }, deviceScaleFactor: 1 });
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message + '\n' + e.stack));
+await page.goto('http://localhost:8094/');
+await page.waitForFunction(() => window.__CLASHWAR__?.game.scene?.constructor.name === 'MenuScene', null, { timeout: 60000 });
+await page.evaluate(async (biome) => {
+  const { getSave } = await import('/src/core/save.js');
+  getSave().trophies = biome === 'desert' ? 450 : biome === 'winter' ? 1100 : 0;
+  const { BattleScene } = await import('/src/ui/scenes/battle.js');
+  window.__CLASHWAR__.game.goto(() => new BattleScene({ autoplay: true }));
+}, biome);
+await page.waitForFunction(() => window.__CLASHWAR__.game.scene.battle?.time > 8, null, { timeout: 30000 });
+await page.evaluate(() => { const b = window.__CLASHWAR__.game.scene.battle; b.damage(b.towers[3], 99999, 0, {}); b.damage(b.towers[1], 1900, 1, {}); });
+await page.waitForTimeout(500); await page.screenshot({ path: `${out}/d0.png` });
+await page.waitForTimeout(2000); await page.screenshot({ path: `${out}/d1.png` });
+await page.evaluate(() => { const b = window.__CLASHWAR__.game.scene.battle; b.damage(b.towers[5], 99999, 0, {}); });
+await page.waitForTimeout(700); await page.screenshot({ path: `${out}/d2.png` });
+await page.waitForTimeout(1300); await page.screenshot({ path: `${out}/d3.png` });
+console.log('ERRORS:', errors.slice(0, 10).join('\n'));
+await browser.close(); srv.kill();

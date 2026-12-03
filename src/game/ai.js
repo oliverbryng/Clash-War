@@ -202,7 +202,7 @@ export class AIPlayer {
     let x, ry;
     const u = UNITS[best.unit];
     if (best.type === 'building') {
-      x = ARENA_W / 2 + (lane === 0 ? -1.5 : 1.5); ry = 24.5;     // center pull spot
+      x = lane === 0 ? 5.6 : ARENA_W - 5.6; ry = 22.5;     // pull spot just inside the threatened lane
     } else if (best.airdrop) {
       x = front.x; ry = this.rel(front.y) + 1.2;
     } else if (u.range >= 5) {
@@ -263,7 +263,7 @@ export class AIPlayer {
     if (c.airdrop) {
       // drop on a damaged tower
       const t = lt[lane].alive ? lt[lane] : b.kingOf(enemy);
-      x = t.x + (lane === 0 ? 1.2 : -1.2); ry = this.rel(t.y) - 2.5;
+      x = t.x + (lane === 0 ? 1.2 : -1.2); ry = this.rel(t.y) + 2.2;
     } else if (u.targets === 'buildings' || u.hp > 1500) {
       x = lane === 0 ? 6 : 12; ry = 30.5;           // behind the king tower to build elixir
     } else if (u.flyover) {

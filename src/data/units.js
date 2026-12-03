@@ -31,12 +31,12 @@ export const UNITS = {
     heal: 55, healRadius: 3.5, weapon: 'pistol', sprite: 'combat_medic', follower: true,
   },
   flamethrower: {
-    name: 'Flame Trooper', kind: 'infantry', hp: 640, damage: 46, hitSpeed: 0.3, firstHit: 0.4,
-    speed: 1.0, range: 2.4, sight: 5.0, targets: 'ground', radius: 0.36, mass: 1.4, splash: 1.1, splashCone: true,
+    name: 'Flame Trooper', kind: 'infantry', hp: 760, damage: 50, hitSpeed: 0.3, firstHit: 0.4,
+    speed: 1.0, range: 2.8, sight: 5.0, targets: 'ground', radius: 0.36, mass: 1.4, splash: 1.1, splashCone: true,
     weapon: 'flame', sprite: 'flamethrower',
   },
   paratrooper: {
-    name: 'Paratrooper', kind: 'infantry', hp: 250, damage: 58, hitSpeed: 1.0, firstHit: 0.35,
+    name: 'Paratrooper', kind: 'infantry', hp: 290, damage: 58, hitSpeed: 1.0, firstHit: 0.35,
     speed: 1.0, range: 4.0, sight: 5.0, targets: 'all', radius: 0.3, mass: 1,
     weapon: 'smg', sprite: 'paratrooper',
   },
@@ -67,7 +67,7 @@ export const UNITS = {
     weapon: 'heli_rockets', sprite: 'attack_heli',
   },
   fighter_jet: {
-    name: 'Fighter Jet', kind: 'air', flying: true, hp: 560, damage: 120, hitSpeed: 0.55, firstHit: 0.1,
+    name: 'Fighter Jet', kind: 'air', flying: true, hp: 650, damage: 135, hitSpeed: 0.55, firstHit: 0.1,
     speed: 4.2, range: 4.5, sight: 4.5, targets: 'all', radius: 0.6, mass: 4, splash: 0.6,
     weapon: 'jet_missile', sprite: 'fighter_jet', flyover: true,
   },
@@ -77,7 +77,7 @@ export const UNITS = {
     weapon: 'drone_gun', sprite: 'drone',
   },
   sentry_turret: {
-    name: 'Sentry Turret', kind: 'building', hp: 1000, damage: 52, hitSpeed: 0.4, firstHit: 0.3,
+    name: 'Sentry Turret', kind: 'building', hp: 1150, damage: 58, hitSpeed: 0.4, firstHit: 0.3,
     speed: 0, range: 5.5, sight: 5.5, targets: 'all', radius: 0.9, mass: 1000, lifetime: 32,
     weapon: 'sentry', sprite: 'sentry_turret', turret: true, building: true,
   },
@@ -90,4 +90,5 @@ for (const [id, u] of Object.entries(UNITS)) {
   u.splash = u.splash || 0;
   u.minRange = u.minRange || 0;
   u.building = !!u.building || u.kind === 'building';
+  if (u.kind === 'infantry') u.radius *= 1.12;
 }

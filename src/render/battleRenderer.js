@@ -14,6 +14,7 @@ const SY = (y) => ARENA_Y + y * TILE_H;
 const screenAngle = (a) => Math.atan2(Math.sin(a) * DEPTH, Math.cos(a));
 
 const ALT = { attack_heli: 36, fighter_jet: 52, drone: 26 };
+export const INF_SCALE = 1.32; // infantry draw scale for readability
 const MUZZLE = { rifle: 13, smg: 9, pistol: 8, mg: 16, sniper: 17, rocket: 14, flame: 13, drone_gun: 6, sentry: 15,
   cannon_light: 26, cannon_heavy: 38, artillery: 40, heli_rockets: 14, jet_missile: 10 };
 const WEAPON_SFX = { rifle: 'rifle', smg: 'smg', pistol: 'pistol', mg: 'mg', sniper: 'sniper', rocket: 'rocketLaunch', heli_rockets: 'rocketLaunch', jet_missile: 'missileLaunch',
@@ -92,7 +93,7 @@ export class BattleRenderer {
     }
     const alt = ALT[src.def.id] || 0;
     const a = src.def.turret ? src.turretAngle : src.facing;
-    const len = (MUZZLE[src.def.weapon] || 10) * (src.def.id === 'heavy_gunner' ? 1.2 : 1);
+    const len = (MUZZLE[src.def.weapon] || 10) * (src.def.id === 'heavy_gunner' ? 1.2 : 1) * (src.def.kind === 'infantry' ? INF_SCALE : 1);
     return { x: SX(src.x) + Math.cos(a) * len, y: SY(src.y) + Math.sin(a) * len * DEPTH - alt - 4, z: 0 };
   }
 
@@ -163,7 +164,7 @@ export class BattleRenderer {
     this.addShake(t.kind === 'king' ? 14 : 10);
     audio.play('towerCollapse', { vol: 0.9 });
     const own = this.presidents[t.team], other = this.presidents[1 - t.team];
-    if (t.kind === 'cannon') { own.set('shock', 2.2, 'shock'); other.set('cheer', 2.2, 'cheer'); }
+    if (t.kind === 'cannon' && !chain) { own.set('shock', 2.2, 'shock'); other.set('cheer', 2.2, 'cheer'); }
     if (t.kind === 'king') own.eject();
   }
 
@@ -501,7 +502,7 @@ export class BattleRenderer {
     const pop = deploying ? Math.min(1, 0.55 + (1 - u.deployT) * 0.6) : 1;
     if (def.kind === 'infantry') {
       const sheet = ASSETS.infantry[def.sprite][u.team];
-      this.drawShadow(g, x + 2, y + 3, 10 * sheet.scale * pop);
+      this.drawShadow(g, x + 2, y + 3, 10 * sheet.scale * pop * INF_SCALE);
       let img;
       if (u.moving) img = sheet.walk[Math.floor(u.animT * 9 * def.speed) % 8];
       else if ((def.weapon === 'sniper' || def.weapon === 'rocket') && u.cd > def.hitSpeed * 0.45) img = sheet.reload;
@@ -509,7 +510,7 @@ export class BattleRenderer {
       const a = screenAngle(u.facing);
       const recoil = u.recoil * (def.weapon === 'rocket' || def.weapon === 'sniper' ? 3 : 1.5);
       const breathe = u.moving ? 1 : 1 + Math.sin(u.animT * 2.4) * 0.02;
-      const s = sheet.size * pop * breathe;
+      const s = sheet.size * pop * breathe * INF_SCALE;
       g.save();
       g.translate(x - Math.cos(a) * recoil, y - Math.sin(a) * recoil - 4);
       g.rotate(a);
@@ -656,7 +657,7 @@ export class BattleRenderer {
     g.fillStyle = gr; g.fill(); g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 1; g.stroke();
     g.fillStyle = tc.main; g.beginPath(); g.ellipse(0, -28, 6, 9, 0, Math.PI, 0); g.closePath(); g.fill();
     g.rotate(-Math.PI / 2);
-    const s = sheet.size * 1.1;
+    const s = sheet.size * INF_SCALE;
     g.drawImage(sheet.idle, -s / 2, -s / 2, s, s);
     g.restore();
   }
@@ -668,7 +669,7 @@ export class BattleRenderer {
     g.globalAlpha = c.t > 2.4 ? Math.max(0, 1 - (c.t - 2.4) / 0.8) : 1;
     g.translate(c.x, c.y - 3);
     g.rotate(c.a + Math.PI);
-    const s = c.sheet.size;
+    const s = c.sheet.size * INF_SCALE;
     g.drawImage(f, -s / 2, -s / 2, s, s);
     g.restore();
     g.globalAlpha = 1;
@@ -773,8 +774,8 @@ export class BattleRenderer {
     if (u.hp >= u.maxHp && !u.def.lifetime) return;
     if (u.dropT > 0) return;
     const x = SX(u.x), y = SY(u.y) - (ALT[u.def.id] || 0);
-    const w = u.def.kind === 'infantry' ? 22 : u.def.kind === 'vehicle' ? 40 : u.def.id === 'drone' ? 18 : 34;
-    const yy = y - (u.def.kind === 'infantry' ? 22 : u.def.kind === 'vehicle' ? 34 : 30);
+    const w = u.def.kind === 'infantry' ? 26 : u.def.kind === 'vehicle' ? 40 : u.def.id === 'drone' ? 18 : 34;
+    const yy = y - (u.def.kind === 'infantry' ? 27 : u.def.kind === 'vehicle' ? 34 : 30);
     const frac = Math.max(0, u.hp / u.maxHp);
     g.fillStyle = 'rgba(0,0,0,0.65)'; roundRect(g, x - w / 2 - 1, yy - 1, w + 2, 6, 2); g.fill();
     const tc = TEAM_COLORS[u.team];

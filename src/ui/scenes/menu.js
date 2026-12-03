@@ -9,6 +9,18 @@ import { makeCanvas, ART_SCALE, roundRect, ellipse, artRng } from '../../art/pai
 import { txt, panel, Button, currencyPill } from '../widgets.js';
 import { game } from '../../main.js';
 import { vrand } from '../../core/rng.js';
+import { CARDS } from '../../data/cards.js';
+
+const RADIO = [
+  'Enemy armor spotted near the river crossing',
+  'Rocket Troopers deal heavy damage to tanks',
+  'Ground forces must cross at the bridges - aircraft fly straight over',
+  'Damaging the HQ wakes the President and his heavy gun',
+  'Destroy a cannon tower to deploy deeper into enemy territory',
+  'Double elixir in the final minute - make it count',
+  'Sentry Turrets lure tanks away from your towers',
+  'Supply drops arrive at the depot every 4 hours',
+];
 
 let bgCache = null;
 function buildBackdrop() {
@@ -220,6 +232,28 @@ export class MenuScene {
     const st = s.stats;
     const rows = [['Battles', st.matches], ['Victories', st.wins], ['Win rate', st.matches ? Math.round((st.wins / st.matches) * 100) + '%' : '-'], ['3-Star wins', st.threeStars], ['Towers razed', st.towersDestroyed], ['Best', s.bestTrophies]];
     rows.forEach(([k, v], i) => { txt(g, k, 518, 620 + i * 27, 14, { align: 'left', color: '#c9c2a8' }); txt(g, String(v), 688, 620 + i * 27, 15, { align: 'right' }); });
+
+    // ---- HQ radio ticker ----
+    panel(g, 18, 1000, VIEW_W - 36, 44, { r: 10, top: '#1d2116', bottom: '#0e100a', rivets: false });
+    g.save(); g.beginPath(); g.rect(130, 1002, VIEW_W - 160, 40); g.clip();
+    const msg = RADIO.join('     ★     ');
+    g.font = '15px Russo, sans-serif';
+    const mw = g.measureText(msg).width + 120;
+    const off = (this.t * 60) % mw;
+    txt(g, msg, VIEW_W - off, 1022, 15, { align: 'left', color: '#b9e08a', shadow: false });
+    txt(g, msg, VIEW_W - off + mw, 1022, 15, { align: 'left', color: '#b9e08a', shadow: false });
+    g.restore();
+    roundRect(g, 24, 1006, 100, 32, 8); g.fillStyle = Math.sin(this.t * 5) > 0 ? '#a8231c' : '#7a1a14'; g.fill();
+    txt(g, 'HQ RADIO', 74, 1022, 13);
+    // supply drop teaser
+    const ready = Date.now() - (s.lastDaily || 0) >= 4 * 3600 * 1000;
+    if (ready) {
+      const bx = VIEW_W - 92, by = 1080 + Math.sin(this.t * 3) * 4;
+      g.drawImage(ASSETS.icons.crate, bx - 40, by - 40, 80, 80);
+      txt(g, 'FREE!', bx, by + 30, 15, { color: '#ffd76a' });
+    }
+    txt(g, `Deck avg elixir ${(s.deck.reduce((a, id) => a + (CARDS[id]?.cost || 0), 0) / s.deck.length).toFixed(1)}`, 30, 1082, 14, { align: 'left', color: '#9aa27a' });
+    txt(g, `Cards unlocked ${s.unlocked.length}/${Object.keys(CARDS).length}`, 30, 1104, 14, { align: 'left', color: '#9aa27a' });
 
     // ---- play + difficulty ----
     for (const b of this.buttons) b.draw(g, this.t);
