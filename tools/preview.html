@@ -1,0 +1,8 @@
+<!DOCTYPE html><html><body style="margin:0;background:#556b2f">
+<canvas id="c" width="1200" height="900"></canvas>
+<script type="module">
+const params = new URLSearchParams(location.search);
+const mod = await import(params.get('m'));
+await mod.default(document.getElementById('c'));
+document.title = 'ready';
+</script></body></html>

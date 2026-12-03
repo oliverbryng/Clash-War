@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1b2016">
+<title>CLASH WAR</title>
+<style>
+  @font-face { font-family: 'BlackOps'; src: url('assets/fonts/BlackOpsOne-Regular.ttf') format('truetype'); font-display: block; }
+  @font-face { font-family: 'Russo'; src: url('assets/fonts/RussoOne-Regular.ttf') format('truetype'); font-display: block; }
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #0d100b; touch-action: none; -webkit-user-select: none; user-select: none; }
+  body { display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, #252c1d 0%, #11150e 60%, #070906 100%); }
+  #game { display: block; image-rendering: auto; touch-action: none; outline: none;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8), 0 0 0 1px rgba(201,168,92,0.15); }
+  #fontwarm { position: absolute; left: -9999px; top: -9999px; }
+</style>
+</head>
+<body>
+<canvas id="game" tabindex="0"></canvas>
+<div id="fontwarm"><span style="font-family:BlackOps">CLASH WAR</span><span style="font-family:Russo">Clash War</span></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

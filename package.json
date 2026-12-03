@@ -1,0 +1,12 @@
+{
+  "name": "clash-war",
+  "version": "1.0.0",
+  "description": "CLASH WAR - a 2D real-time military card battler",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tools/simtest.mjs"
+  },
+  "license": "UNLICENSED",
+  "type": "module"
+}
